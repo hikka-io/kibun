@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "kibun"
-version = "0.2.1"
+version = "0.2.2"
 description = "Web scraping toolkit"
 authors = ["volbil <hello@volbil.com>"]
 license = "MIT"
@@ -9,7 +9,7 @@ readme = "README.md"
 [tool.poetry.dependencies]
 python = "^3.11"
 loguru = "0.7.2"
-aiohttp = "3.9.5"
+aiohttp = "3.14.4"
 aiofiles = "23.2.1"
 aiosocks = {git = "https://github.com/nibrag/aiosocks"}
 playwright = "^1.44.0"
