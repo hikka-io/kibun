@@ -31,6 +31,7 @@ class Task:
     max_fails: int | None
     error_markers: list
     headers: dict | None
+    max_wrong_pages: int
 
 
 @dataclass
@@ -69,6 +70,7 @@ def create_task(
     max_fails=10,
     error_markers=constants.DEFAULT_MARKERS,
     headers=None,
+    max_wrong_pages=20,
 ):
     return Task(
         method,
@@ -98,6 +100,7 @@ def create_task(
         max_fails,
         error_markers,
         headers,
+        max_wrong_pages,
     )
 
 

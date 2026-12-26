@@ -18,8 +18,15 @@ async def kibun_loop(tasks, semaphore_number=1):
             *[
                 task.executor(semaphore, task, **task.executor_kwargs)
                 for task in tasks
-            ]
+            ],
+            return_exceptions=True,
         )
+
+        # Unexpected error stops the loop, but only after whole batch is done
+        # so there are no tasks left running in background
+        for task_result in result:
+            if isinstance(task_result, BaseException):
+                raise task_result
 
         tasks = []
 

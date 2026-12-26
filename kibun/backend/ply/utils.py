@@ -3,6 +3,7 @@ from kibun.backend.ply.response import process_response
 from playwright._impl._errors import Error as PlyError
 from playwright.async_api import async_playwright
 from kibun import constants
+import contextlib
 
 
 async def get_playwright():
@@ -42,16 +43,20 @@ async def make_request_ply(
     timeout=10000,
     error_markers=[],
 ):
+    page = None
+
     try:
         page = await context.new_page()
 
         r = await page.goto(url, timeout=timeout)
 
-        content, status = await process_response(r, error_markers)
-
-        await page.close()
-
-        return content, status
+        return await process_response(r, error_markers)
 
     except (PlyTimeoutError, PlyError):
         return None, constants.NETWORK_ERROR
+
+    finally:
+        # Failed pages must be closed too, otherwise they pile up in context
+        if page is not None:
+            with contextlib.suppress(PlyError):
+                await page.close()

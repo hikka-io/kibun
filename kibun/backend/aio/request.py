@@ -11,6 +11,7 @@ import json
 async def request_aio(session, endpoint, task):
     success = False
     status = None
+    wrong_pages = 0
     attempts = 0
 
     while attempts < task.max_attempts:
@@ -32,11 +33,19 @@ async def request_aio(session, endpoint, task):
                     decoded_content = content.decode("utf-8", "ignore")
                     domain = utils.get_website_address(endpoint)
 
-                    if "<head>" not in decoded_content:
-                        continue
+                    # Proxies sometimes return their own page instead of the
+                    # requested one, those don't count as attempts
+                    if (
+                        "<head>" not in decoded_content
+                        or domain not in decoded_content
+                    ):
+                        wrong_pages += 1
 
-                    if domain not in decoded_content:
-                        continue
+                        if wrong_pages < task.max_wrong_pages:
+                            continue
+
+                        status = constants.NETWORK_ERROR
+                        break
 
                 if task.save_path:
                     await utils.utils.save_text_to_file(
